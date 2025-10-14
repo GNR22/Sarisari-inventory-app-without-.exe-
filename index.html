@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sari-Sari Store Inventory</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-store"></i> Sari-Sari Store Inventory</h1>
+            <p>Manage your store inventory efficiently</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Add Item Form -->
+            <section class="add-item-section">
+                <h2><i class="fas fa-plus-circle"></i> Add New Item</h2>
+                <form id="addItemForm" class="add-item-form">
+                    <div class="form-group">
+                        <label for="itemName">Item Name</label>
+                        <input type="text" id="itemName" name="itemName" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Food & Beverages">Food & Beverages</option>
+                                <option value="Personal Care">Personal Care</option>
+                                <option value="Household Items">Household Items</option>
+                                <option value="School/Office Supplies">School/Office Supplies</option>
+                                <option value="Snacks & Candies">Snacks & Candies</option>
+                                <option value="Medicines">Medicines</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="quantity">Quantity</label>
+                            <input type="number" id="quantity" name="quantity" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="price">Price (₱)</label>
+                        <input type="number" id="price" name="price" min="0" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description (Optional)</label>
+                        <textarea id="description" name="description" rows="3"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Item
+                    </button>
+                </form>
+            </section>
+
+            <!-- Search and Filter Section -->
+            <section class="search-section">
+                <h2><i class="fas fa-search"></i> Search & Filter</h2>
+                <div class="search-controls">
+                    <div class="search-group">
+                        <input type="text" id="searchInput" placeholder="Search items...">
+                        <button id="searchBtn" class="btn btn-secondary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <select id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <option value="Food & Beverages">Food & Beverages</option>
+                            <option value="Personal Care">Personal Care</option>
+                            <option value="Household Items">Household Items</option>
+                            <option value="School/Office Supplies">School/Office Supplies</option>
+                            <option value="Snacks & Candies">Snacks & Candies</option>
+                            <option value="Medicines">Medicines</option>
+                            <option value="Others">Others</option>
+                        </select>
+                        
+                        <select id="sortBy">
+                            <option value="name">Sort by Name</option>
+                            <option value="category">Sort by Category</option>
+                            <option value="quantity">Sort by Quantity</option>
+                            <option value="price">Sort by Price</option>
+                            <option value="date">Sort by Date Added</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Search Results Counter -->
+                <div id="searchResults" class="search-results">
+                    <span class="highlight">0</span> items found
+                </div>
+                
+                <!-- Quick Search Results -->
+                <div id="quickSearchResults" class="quick-search-results">
+                    <!-- Quick access results will appear here -->
+                </div>
+            </section>
+
+            <!-- Dashboard Statistics -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Dashboard Overview</h2>
+                    <div class="dashboard-controls">
+                        <button id="importDataBtn" class="btn btn-secondary">
+                            <i class="fas fa-upload"></i> Import Data
+                        </button>
+                        <button id="exportDataBtn" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Primary Stats Row -->
+                <div class="stats-primary">
+                    <div class="stat-card primary">
+                        <div class="stat-icon">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalItems">0</div>
+                            <div class="stat-label">Total Items</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card primary">
+                        <div class="stat-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalCategories">0</div>
+                            <div class="stat-label">Categories</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card primary inventory-value">
+                        <div class="stat-icon">
+                            <i class="fas fa-peso-sign"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalValue">₱0.00</div>
+                            <div class="stat-label">Inventory Value</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Secondary Stats Row -->
+                <div class="stats-secondary">
+                    <div class="stat-card secondary alert">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="lowStockItems">0</div>
+                            <div class="stat-label">Low Stock</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card secondary success">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalSales">0</div>
+                            <div class="stat-label">Total Sales</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Revenue Card (Full Width) -->
+                <div class="stats-revenue">
+                    <div class="stat-card revenue-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalRevenue">₱0.00</div>
+                            <div class="stat-label">Total Revenue</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inventory List -->
+            <section class="inventory-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-list"></i> Inventory Items</h2>
+                    <div class="view-controls">
+                        <button id="gridViewBtn" class="btn btn-view active">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button id="listViewBtn" class="btn btn-view">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="inventoryContainer" class="inventory-grid">
+                    <!-- Items will be dynamically added here -->
+                </div>
+                
+                <div id="emptyState" class="empty-state">
+                    <i class="fas fa-box-open"></i>
+                    <h3>No items in inventory</h3>
+                    <p>Add your first item to get started!</p>
+                </div>
+            </section>
+
+            <!-- Sales Records Section -->
+            <section class="sales-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Sales Records</h2>
+                    <div class="sales-controls">
+                        <button id="exportSalesBtn" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Export Sales
+                        </button>
+                        <button id="clearSalesBtn" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Clear Sales
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="salesContainer" class="sales-list">
+                    <!-- Sales records will be dynamically added here -->
+                </div>
+                
+                <div id="emptySalesState" class="empty-state">
+                    <i class="fas fa-receipt"></i>
+                    <h3>No sales recorded</h3>
+                    <p>Sales will appear here when you make transactions!</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Edit Item Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Edit Item</h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="editItemForm" class="edit-item-form">
+                    <input type="hidden" id="editItemId">
+                    
+                    <div class="form-group">
+                        <label for="editItemName">Item Name</label>
+                        <input type="text" id="editItemName" name="itemName" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editCategory">Category</label>
+                            <select id="editCategory" name="category" required>
+                                <option value="Food & Beverages">Food & Beverages</option>
+                                <option value="Personal Care">Personal Care</option>
+                                <option value="Household Items">Household Items</option>
+                                <option value="School/Office Supplies">School/Office Supplies</option>
+                                <option value="Snacks & Candies">Snacks & Candies</option>
+                                <option value="Medicines">Medicines</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editQuantity">Quantity</label>
+                            <input type="number" id="editQuantity" name="quantity" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editPrice">Price (₱)</label>
+                        <input type="number" id="editPrice" name="price" min="0" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editDescription">Description</label>
+                        <textarea id="editDescription" name="description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancelEdit">Cancel</button>
+                <button type="submit" class="btn btn-primary" form="editItemForm">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-trash"></i> Confirm Delete</h3>
+                <button class="close-btn" id="closeDeleteModal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <p>Are you sure you want to delete this item?</p>
+                <p><strong id="deleteItemName"></strong></p>
+                <p class="warning">This action cannot be undone.</p>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancelDelete">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Modal -->
+    <div id="salesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-shopping-cart"></i> Process Sale</h3>
+                <button class="close-btn" id="closeSalesModal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="sale-item-info">
+                    <h4 id="saleItemName"></h4>
+                    <p>Available Quantity: <span id="saleAvailableQty"></span></p>
+                    <p>Price per item: <span id="saleItemPrice"></span></p>
+                </div>
+                
+                <form id="salesForm" class="sales-form">
+                    <input type="hidden" id="saleItemId">
+                    
+                    <div class="form-group">
+                        <label for="saleQuantity">Quantity to Sell</label>
+                        <input type="number" id="saleQuantity" name="quantity" min="1" required>
+                    </div>
+                    
+                    <div class="sale-summary">
+                        <div class="summary-row">
+                            <span>Quantity:</span>
+                            <span id="summaryQty">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Price per item:</span>
+                            <span id="summaryPrice">₱0.00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total Amount:</span>
+                            <span id="summaryTotal">₱0.00</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancelSale">Cancel</button>
+                <button type="submit" class="btn btn-primary" form="salesForm">
+                    <i class="fas fa-cash-register"></i> Process Sale
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input for Import -->
+    <input type="file" id="importFileInput" accept=".json" style="display: none;">
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
